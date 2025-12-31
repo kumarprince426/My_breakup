@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealPath | Breakup Recovery Tool</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --sos: #e17055;
+            --safe-green: #55efc4;
+            --dark: #2d3436;
+            --light: #f1f2f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        /* SOS Section */
+        .sos-card {
+            background: #ffeaa7;
+            border: 2px solid var(--sos);
+            text-align: center;
+        }
+
+        .sos-btn {
+            background: var(--sos);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .sos-btn:hover { transform: scale(1.05); background: #d63031; }
+
+        /* Mood Tracker */
+        .mood-options {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .mood-btn {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            flex: 1;
+            font-size: 1.2rem;
+        }
+        .mood-btn:hover { background: var(--secondary); color: white; }
+
+        /* Calm Zone & Breathing */
+        .calm-zone {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+        }
+        .breathing-circle {
+            height: 100px;
+            width: 100px;
+            border: 3px solid white;
+            border-radius: 50%;
+            margin: 20px auto;
+            transition: transform 4s ease-in-out;
+        }
+        .inhale { transform: scale(1.6); background: rgba(255,255,255,0.4); }
+        .exhale { transform: scale(1.0); background: rgba(255,255,255,0.1); }
+
+        /* Checklist */
+        .day-title { color: var(--primary); font-weight: bold; font-size: 1.1rem; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .check-item { display: block; margin: 10px 0; cursor: pointer; }
+
+        /* Modal SOS */
+        #sosModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            color: white;
+            padding-top: 50px;
+        }
+        .modal-content {
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            background: #333;
+            border-radius: 20px;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>HealPath</h1>
+    <p>Aap akele nahi hain. Har din ek nayi shuruat hai.</p>
+</header>
+
+<div class="container">
+    
+    <div class="card sos-card">
+        <h3>Ghabrahat ho rahi hai?</h3>
+        <button class="sos-btn" onclick="openSOS()">🚨 SOS: Calm Me Down</button>
+    </div>
+
+    <div class="card">
+        <h3>Mood Tracker</h3>
+        <p>Aaj aap kaisa mehsoos kar rahe hain?</p>
+        <div class="mood-options">
+            <button class="mood-btn" onclick="saveMood('😊')">😊</button>
+            <button class="mood-btn" onclick="saveMood('😐')">😐</button>
+            <button class="mood-btn" onclick="saveMood('😔')">😔</button>
+            <button class="mood-btn" onclick="saveMood('😠')">😠</button>
+            <button class="mood-btn" onclick="saveMood('😰')">😰</button>
+        </div>
+        <ul id="moodList" style="list-style:none; padding:0; margin-top:15px; font-size:0.9rem;"></ul>
+    </div>
+
+    <div class="card calm-zone">
+        <h3>Calm Zone</h3>
+        <div class="breathing-circle" id="circle"></div>
+        <p id="breathText">Taiyar ho jaiye...</p>
+        
+        <audio controls style="width:100%; margin-top:10px; height:30px;">
+            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        </audio> 
+    </div>
+    <div >
+        <h2>One Thing You Must Do to Overcome Anxiety</h2>
+        <iframe width="560" height="315" src="https://www.youtube.com/embed/mtoXpoHPNuM?si=tiIdBc-GY9in2VBv" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+
+    <h3>Survival Checklist</h3>
+    <div class="card">
+        <div class="day-title">Day 1-2: Cut-off Phase</div>
+        <label class="check-item"><input type="checkbox"> No Contact (Block/Mute)</label>
+        <label class="check-item"><input type="checkbox"> Rona aaye toh ro lijiye</label>
+        
+        <div class="day-title" style="margin-top:15px;">Day 3-5: Self Care</div>
+        <label class="check-item"><input type="checkbox"> 10 Min Walk in Nature</label>
+        <label class="check-item"><input type="checkbox"> Social Media Detox</label>
+
+        <div class="day-title" style="margin-top:15px;">Day 6-7: New Routine</div>
+        <label class="check-item"><input type="checkbox"> Try a Hobby (Badminton/Art)</label>
+        <label class="check-item"><input type="checkbox"> Kamre ki safayi karein</label>
+    </div>
+
+</div>
+
+<div id="sosModal">
+    <div class="modal-content">
+        <span onclick="closeSOS()" style="position:absolute; right:20px; top:10px; cursor:pointer; font-size:2rem;">&times;</span>
+        <h2 style="color:var(--safe-green)">Deep Breaths...</h2>
+        <p><b>5-4-3-2-1 Technique:</b></p>
+        <ul>
+            <li>5 cheezein dekhein</li>
+            <li>4 cheezein chhuwein</li>
+            <li>3 cheezein sunein</li>
+            <li>2 cheezein soonghein</li>
+            <li>1 cheez taste karein</li>
+        </ul>
+        <hr>
+        <p>Helpline: 1800-599-0019 (Kiran)</p>
+    </div>
+</div>
+
+<script>
+    // SOS Logic
+    function openSOS() { document.getElementById('sosModal').style.display = 'block'; }
+    function closeSOS() { document.getElementById('sosModal').style.display = 'none'; }
+
+    // Breathing Logic
+    const circle = document.getElementById('circle');
+    const breathText = document.getElementById('breathText');
+    setInterval(() => {
+        breathText.innerText = "Inhale (Saans Lein)...";
+        circle.className = "breathing-circle inhale";
+        setTimeout(() => {
+            breathText.innerText = "Exhale (Saans Chhodein)...";
+            circle.className = "breathing-circle exhale";
+        }, 4000);
+    }, 8000);
+
+    // Mood Logic
+    function saveMood(emoji) {
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        let moods = JSON.parse(localStorage.getItem('moods')) || [];
+        moods.unshift({emoji, time});
+        localStorage.setItem('moods', JSON.stringify(moods.slice(0, 5)));
+        displayMoods();
+    }
+    function displayMoods() {
+        const list = document.getElementById('moodList');
+        const moods = JSON.parse(localStorage.getItem('moods')) || [];
+        list.innerHTML = moods.map(m => `<li style="background:#eee; margin:5px 0; padding:5px; border-radius:5px;">${m.emoji} Recorded at ${m.time}</li>`).join('');
+    }
+    window.onload = displayMoods;
+</script>
+
+</body>
+</html>
